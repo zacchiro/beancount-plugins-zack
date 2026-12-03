@@ -1,3 +1,1 @@
-"""Zack's Beancount plugins
-
-"""
+"""Zack's Beancount plugins"""

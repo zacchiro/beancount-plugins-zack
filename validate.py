@@ -60,14 +60,12 @@ from functools import partial
 from beancount.core.data import filter_txns
 from beancount.core.data import Transaction
 
-__plugins__ = ('validate',)
+__plugins__ = ("validate",)
 
 
-MiscCheckError = collections.namedtuple(
-    'MiscCheckError',
-    'source message entry')
+MiscCheckError = collections.namedtuple("MiscCheckError", "source message entry")
 
-Rule = collections.namedtuple('Rule', ['description', 'match', 'constraint'])
+Rule = collections.namedtuple("Rule", ["description", "match", "constraint"])
 
 
 def fake_tags(element):
@@ -84,14 +82,11 @@ def fake_tags(element):
     https://bitbucket.org/blais/beancount/issues/144/allow-tagging-of-individual-postings
 
     """
-    return (tag.strip()
-            for tag in element.meta.get('tags', '').split(','))
+    return (tag.strip() for tag in element.meta.get("tags", "").split(","))
 
 
 def r(string_regex, flags=re.IGNORECASE):
-    """compile a regex
-
-    """
+    """compile a regex"""
     return re.compile(string_regex, flags=flags)
 
 
@@ -100,17 +95,16 @@ def has_account(account_RE, entry):
     account matches the account_RE regex
 
     """
-    return (isinstance(entry, Transaction) and
-            any(re.search(account_RE, posting.account)
-                for posting in entry.postings))
+    return isinstance(entry, Transaction) and any(
+        re.search(account_RE, posting.account) for posting in entry.postings
+    )
 
 
 def has_narration(narration_RE, entry):
-    """return True iff entry is a Transaction whose narration matches given regex
-
-    """
-    return bool(isinstance(entry, Transaction) and
-            re.search(narration_RE, entry.narration))
+    """return True iff entry is a Transaction whose narration matches given regex"""
+    return bool(
+        isinstance(entry, Transaction) and re.search(narration_RE, entry.narration)
+    )
 
 
 def has_metadata(key, entry):
@@ -121,9 +115,9 @@ def has_metadata(key, entry):
     whole or on one of its postings.
 
     """
-    return (isinstance(entry, Transaction) and
-            (key in entry.meta or
-             any(key in posting.meta for posting in entry.postings)))
+    return isinstance(entry, Transaction) and (
+        key in entry.meta or any(key in posting.meta for posting in entry.postings)
+    )
 
 
 def has_tag(tag, entry):
@@ -133,15 +127,14 @@ def has_tag(tag, entry):
     whole or on one of its postings.
 
     """
-    return (isinstance(entry, Transaction) and
-            (tag in entry.tags or
-             any(tag in fake_tags(posting) for posting in entry.postings)))
+    return isinstance(entry, Transaction) and (
+        tag in entry.tags
+        or any(tag in fake_tags(posting) for posting in entry.postings)
+    )
 
 
 def has_payee(entry):
-    """return True iff entry is a Transaction with a payee (!= None)
-
-    """
+    """return True iff entry is a Transaction with a payee (!= None)"""
     return bool(isinstance(entry, Transaction) and entry.payee)
 
 
@@ -151,8 +144,11 @@ def metadata_value_eq(key, value, entry):
     only checks for metadata on the transaction itself, ignoring postings
 
     """
-    return (isinstance(entry, Transaction) and
-            key in entry.meta and entry.meta[key] == value)
+    return (
+        isinstance(entry, Transaction)
+        and key in entry.meta
+        and entry.meta[key] == value
+    )
 
 
 def metadata_value_in(key, values, entry):
@@ -162,8 +158,11 @@ def metadata_value_in(key, values, entry):
     only checks for metadata on the transaction itself, ignoring postings
 
     """
-    return (isinstance(entry, Transaction) and
-            key in entry.meta and entry.meta[key] in values)
+    return (
+        isinstance(entry, Transaction)
+        and key in entry.meta
+        and entry.meta[key] in values
+    )
 
 
 def compile_rules(raw_rules):
@@ -173,22 +172,23 @@ def compile_rules(raw_rules):
     entries (i.e., functions: Entry -> bool)
 
     """
-    return [Rule(description=dsc,
-                 match=partial(match[0], *match[1:]),
-                 constraint=partial(constr[0], *constr[1:]))
-            for (dsc, match, constr) in raw_rules]
+    return [
+        Rule(
+            description=dsc,
+            match=partial(match[0], *match[1:]),
+            constraint=partial(constr[0], *constr[1:]),
+        )
+        for (dsc, match, constr) in raw_rules
+    ]
 
 
 def validate_txn(entry, rules):
-    """validate a single transaction and return all spotted errors
-
-    """
+    """validate a single transaction and return all spotted errors"""
     for rule in rules:
         if rule.match(entry) and not rule.constraint(entry):
             yield MiscCheckError(
-                entry.meta,
-                'Constraint validation: {}'.format(rule.description),
-                entry)
+                entry.meta, "Constraint validation: {}".format(rule.description), entry
+            )
 
 
 def validate(entries, options_map, raw_rules):

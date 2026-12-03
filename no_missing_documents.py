@@ -28,22 +28,22 @@ import os
 from beancount.core import data
 
 
-__plugins__ = ('validate_documents',)
+__plugins__ = ("validate_documents",)
 
 
 DocumentNotFoundError = collections.namedtuple(
-    'DocumentNotFoundError',
-    'source message entry')
+    "DocumentNotFoundError", "source message entry"
+)
 
 
 # default list of metada keys that are expected to point to existing documents
-DEFAULT_KEYS = ['document']
+DEFAULT_KEYS = ["document"]
 
 CHECK_DOCUMENT_ENTRIES = False  # disabled as Beancount core does this already
 
 
 def parse_keys(config_str):
-    return config_str.split(',')
+    return config_str.split(",")
 
 
 def check_missing(entry, doc_path, meta=None):
@@ -56,15 +56,15 @@ def check_missing(entry, doc_path, meta=None):
         meta = entry.meta
 
     doc_path = os.path.expanduser(doc_path)
-    if 'filename' in meta:
-        doc_path = os.path.join(os.path.dirname(meta['filename']),
-                                doc_path)
+    if "filename" in meta:
+        doc_path = os.path.join(os.path.dirname(meta["filename"]), doc_path)
 
     if not os.path.isfile(doc_path):
-        errors.append(DocumentNotFoundError(
-            meta,
-            'Document not found: {}'.format(doc_path),
-            entry))
+        errors.append(
+            DocumentNotFoundError(
+                meta, "Document not found: {}".format(doc_path), entry
+            )
+        )
 
     return errors
 
@@ -103,7 +103,8 @@ def validate_documents(entries, options_map, config_str=None):
                     continue
                 for key in document_keys:
                     if key in posting.meta:
-                        errors.extend(check_missing(
-                            entry, posting.meta[key], posting.meta))
+                        errors.extend(
+                            check_missing(entry, posting.meta[key], posting.meta)
+                        )
 
     return entries, errors
